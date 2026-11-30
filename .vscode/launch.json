@@ -1,0 +1,15 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug test_parse",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/processes-shell/learn/test_parse",
+      "args": [],
+      "cwd": "${workspaceFolder}/processes-shell/learn/",
+      "MIMode": "gdb",
+      "preLaunchTask": "build test_parse"
+    }
+  ]
+}
