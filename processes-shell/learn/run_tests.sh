@@ -25,4 +25,17 @@ check 'simple command' 'hi' "$("$W" b)"
 
 printf 'unknowncmd\n' > b
 check 'print error when unknown cmd is called' "An error has occurred" "$("$W" b 2>&1)"
+
+printf 'echo hi > out\n' > b
+"$W" b
+check "redirects stdout" "hi" "$(cat out)"
+
+printf 'ls /nonexistent > out\n' > b
+"$W" b
+check "redirects stderr too" "yes" "$([ -s out ] && echo yes || echo no)"
+
+printf 'echo hello > out.file\n' > b
+"$W" b
+check 'redirect to file' "hello" "$(cat out.file)" 
+
 exit $fail

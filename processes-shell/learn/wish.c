@@ -1,5 +1,6 @@
 #define _GNU_SOURCE
 #include <stdio.h>
+#include <fcntl.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <string.h>
@@ -26,6 +27,16 @@ static pid_t launch(command_t *cmd) {
         return -1;
     }
     if (pid == 0) {                       /* child */
+        if (cmd->outfile) {
+            int fd = open(cmd->outfile, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+            if (fd < 0) {
+                print_error();
+                _exit(1);
+            }
+            dup2(fd, STDOUT_FILENO);      /* stdout -> file */
+            dup2(fd, STDERR_FILENO);      /* stderr -> file */
+            close(fd);
+        }
         execv(exe, cmd->argv);
         print_error();                    /* only reached if execv failed */
         _exit(1);
