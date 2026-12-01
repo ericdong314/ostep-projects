@@ -1,0 +1,57 @@
+#define _GNU_SOURCE
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <string.h>
+#include <sys/wait.h>
+#include "parse.h"
+
+static void print_error(void) {
+    char msg[30] = "An error has occurred\n";
+    write(STDERR_FILENO, msg, strlen(msg));
+}
+
+/* Starts one command. Returns the child's pid, or -1 on error. */
+static pid_t launch(command_t *cmd) {
+    char exe[4096];
+    snprintf(exe, sizeof exe, "/bin/%s", cmd->argv[0]);
+    if (access(exe, X_OK) != 0) {
+        print_error();
+        return -1;
+    }
+
+    pid_t pid = fork();
+    if (pid < 0) {
+        print_error();
+        return -1;
+    }
+    if (pid == 0) {                       /* child */
+        execv(exe, cmd->argv);
+        print_error();                    /* only reached if execv failed */
+        _exit(1);
+    }
+    return pid;                           /* parent */
+}
+
+int main(int argc, char *argv[]) {
+    FILE *in = (argc == 2) ? fopen(argv[1], "r") : stdin;
+    char *line = NULL;
+    size_t cap = 0;
+
+    while (getline(&line, &cap, in) != -1) {
+        /* nothing to do with the line yet */
+        command_t cmds[64];
+        int n = parse_line(line, cmds, 64);
+        if (n < 0) {
+            print_error();
+            continue;
+        }
+        for (int i = 0; i < n; i++) {
+            if (launch(&cmds[i]) > 0) {
+                wait(NULL);
+            }
+        }
+        
+    }
+    return 0;
+}

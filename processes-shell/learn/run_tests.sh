@@ -1,0 +1,28 @@
+#!/bin/sh
+W="$(pwd)/wish"
+fail=0
+
+check() {   # check NAME EXPECTED ACTUAL
+    if [ "$2" = "$3" ]; then
+        echo "ok   $1"
+    else
+        echo "FAIL $1: expected [$2] got [$3]"
+        fail=1
+    fi
+}
+
+cd "$(mktemp -d)" || exit 1     # work in a throwaway folder
+
+printf 'x\n' > b
+"$W" b
+check "exits 0 at end of file" "0" "$?"
+
+printf '> x' > b
+check "no command" "An error has occurred" "$("$W" b 2>&1)"
+
+printf 'echo hi\n' > b
+check 'simple command' 'hi' "$("$W" b)"
+
+printf 'unknowncmd\n' > b
+check 'print error when unknown cmd is called' "An error has occurred" "$("$W" b 2>&1)"
+exit $fail
