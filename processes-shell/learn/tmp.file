@@ -1,2 +1,3 @@
-unknowncmd
-
+path /nonexistent /foo /bar
+echo hi
+exit

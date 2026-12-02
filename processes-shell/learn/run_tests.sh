@@ -57,4 +57,21 @@ printf 'cd sub\npwd > out\n' > b
 "$W" b
 check "cd changes directory" "sub" "$(basename "$(cat sub/out)")"
 
+printf 'path\ncd sub\n' > b
+check "cd still works with empty path" "" "$("$W" b 2>&1)"
+
+printf 'path\nexit\necho no\n' > b
+check "exit still works with empty path" "" "$("$W" b 2>&1)"
+
+printf 'path\nls\n' > b
+check "empty path runs nothing" "An error has occurred" "$("$W" b 2>&1)"
+
+printf 'path /nonexistent\necho hi\n' > b
+check "path replaces the old path" "An error has occurred" "$("$W" b 2>&1)"
+
+mkdir mybin
+cp /bin/echo mybin/myecho
+printf "path $(pwd)/mybin\nmyecho hi\n" > b
+check "path finds programs in a new directory" "hi" "$("$W" b)"
+
 exit $fail

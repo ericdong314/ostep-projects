@@ -7,9 +7,31 @@
 #include <sys/wait.h>
 #include "parse.h"
 
+static FILE *in = NULL;
+static char *line = NULL;
+static size_t cap = 0;
+static char* paths[64];
+static int npaths = 0;
+
 static void print_error(void) {
     char msg[30] = "An error has occurred\n";
     write(STDERR_FILENO, msg, strlen(msg));
+}
+
+static void free_paths(void) {
+    for (int i = 0; i < npaths; i++) {
+        free(paths[i]);
+        paths[i] = NULL;
+    }
+    npaths = 0;
+}
+
+static void clean_up(void) {
+    free_paths();
+    free(line);
+    line = NULL;
+    if (in && in != stdin)
+        fclose(in);
 }
 
 /* Returns 1 if cmd was a built-in (and handled), 0 otherwise. */
@@ -17,8 +39,10 @@ static int run_builtin(command_t *cmd) {
     if (strcmp(cmd->argv[0], "exit") == 0) {
         if (cmd->argc != 1)
             print_error();            /* exit takes no arguments */
-        else
+        else {
+            clean_up();
             exit(0);
+        }
         return 1;                     /* signals that a builtin cmd has been handled */
     }
     if (strcmp(cmd->argv[0], "cd") == 0) {
@@ -26,14 +50,26 @@ static int run_builtin(command_t *cmd) {
             print_error();
         return 1;
     }
+    if (strcmp(cmd->argv[0], "path") == 0) {
+        free_paths();
+        for (int i = 1; i < cmd->argc && npaths < 64; i++)
+            paths[npaths++] = strdup(cmd->argv[i]);
+        return 1;
+    }
+
     return 0;
 }
 
 /* Starts one command. Returns the child's pid, or -1 on error. */
 static pid_t launch(command_t *cmd) {
     char exe[4096];
-    snprintf(exe, sizeof exe, "/bin/%s", cmd->argv[0]);
-    if (access(exe, X_OK) != 0) {
+    int found = 0;
+    for (int i = 0; i < npaths && !found; i++) {
+        snprintf(exe, sizeof exe, "%s/%s", paths[i], cmd->argv[0]);
+        found = (access(exe, X_OK) == 0);
+    }
+    
+    if (!found) {
         print_error();
         return -1;
     }
@@ -62,9 +98,8 @@ static pid_t launch(command_t *cmd) {
 }
 
 int main(int argc, char *argv[]) {
-    FILE *in = (argc == 2) ? fopen(argv[1], "r") : stdin;
-    char *line = NULL;
-    size_t cap = 0;
+    in = (argc == 2) ? fopen(argv[1], "r") : stdin;
+    paths[npaths++] = strdup("/bin");
 
     for (;;) {
         if (argc == 1) {
@@ -90,5 +125,7 @@ int main(int argc, char *argv[]) {
         while (started-- > 0)
             wait(NULL);
     }
+
+    clean_up();
     return 0;
 }
