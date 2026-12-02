@@ -9,6 +9,15 @@
                 "cwd": "${workspaceFolder}/processes-shell/learn/"
             },
             "group": "build"
+        },
+        {
+            "label": "build wish",
+            "type": "shell",
+            "command": "make wish",
+            "options": {
+                "cwd": "${workspaceFolder}/processes-shell/learn/"
+            },
+            "group": "build"
         }
     ]
 }

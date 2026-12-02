@@ -10,6 +10,16 @@
       "cwd": "${workspaceFolder}/processes-shell/learn/",
       "MIMode": "gdb",
       "preLaunchTask": "build test_parse"
+    },
+    {
+      "name": "Debug wish",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/processes-shell/learn/wish",
+      "args": ["tmp.file"],
+      "cwd": "${workspaceFolder}/processes-shell/learn/",
+      "MIMode": "gdb",
+      "preLaunchTask": "build wish"
     }
   ]
 }
