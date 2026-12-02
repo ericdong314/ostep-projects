@@ -12,6 +12,18 @@ static void print_error(void) {
     write(STDERR_FILENO, msg, strlen(msg));
 }
 
+/* Returns 1 if cmd was a built-in (and handled), 0 otherwise. */
+static int run_builtin(command_t *cmd) {
+    if (strcmp(cmd->argv[0], "exit") == 0) {
+        if (cmd->argc != 1)
+            print_error();            /* exit takes no arguments */
+        else
+            exit(0);
+        return 1;                     /* signals that a builtin cmd has been handled */
+    }
+    return 0;
+}
+
 /* Starts one command. Returns the child's pid, or -1 on error. */
 static pid_t launch(command_t *cmd) {
     char exe[4096];
@@ -64,9 +76,12 @@ int main(int argc, char *argv[]) {
             continue;
         }
         int started = 0;
-        for (int i = 0; i < n; i++) 
+        for (int i = 0; i < n; i++) {
+            if (run_builtin(&cmds[i]))
+                continue;
             if (launch(&cmds[i]) > 0)
                 started++;
+        }
         while (started-- > 0)
             wait(NULL);
     }

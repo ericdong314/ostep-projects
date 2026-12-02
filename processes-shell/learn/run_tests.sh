@@ -46,4 +46,7 @@ check "interactive mode shows the prompt" \
       "$(printf 'wish> hi\nwish> ')" \
       "$(printf 'echo hi\n' | "$W")"
 
+printf 'exit\necho no\n' > b
+check "exit stops the shell" "" "$("$W" b)"
+
 exit $fail
