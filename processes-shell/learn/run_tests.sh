@@ -49,4 +49,12 @@ check "interactive mode shows the prompt" \
 printf 'exit\necho no\n' > b
 check "exit stops the shell" "" "$("$W" b)"
 
+printf 'cd\n' > b
+check "cd with no arguments is an error" "An error has occurred" "$("$W" b 2>&1)"
+
+mkdir sub
+printf 'cd sub\npwd > out\n' > b
+"$W" b
+check "cd changes directory" "sub" "$(basename "$(cat sub/out)")"
+
 exit $fail

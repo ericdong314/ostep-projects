@@ -21,6 +21,11 @@ static int run_builtin(command_t *cmd) {
             exit(0);
         return 1;                     /* signals that a builtin cmd has been handled */
     }
+    if (strcmp(cmd->argv[0], "cd") == 0) {
+        if (cmd->argc != 2 || chdir(cmd->argv[1]) != 0)
+            print_error();
+        return 1;
+    }
     return 0;
 }
 
