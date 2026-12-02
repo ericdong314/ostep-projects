@@ -38,4 +38,8 @@ printf 'echo hello > out.file\n' > b
 "$W" b
 check 'redirect to file' "hello" "$(cat out.file)" 
 
+printf 'sleep 1 & sleep 1 & sleep 1\n' > b
+start=$(date +%s); "$W" b; end=$(date +%s)
+check "runs commands in parallel" "fast" "$([ $((end - start)) -lt 3 ] && echo fast || echo slow)"
+
 exit $fail

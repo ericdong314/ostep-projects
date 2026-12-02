@@ -57,12 +57,12 @@ int main(int argc, char *argv[]) {
             print_error();
             continue;
         }
-        for (int i = 0; i < n; i++) {
-            if (launch(&cmds[i]) > 0) {
-                wait(NULL);
-            }
-        }
-        
+        int started = 0;
+        for (int i = 0; i < n; i++) 
+            if (launch(&cmds[i]) > 0)
+                started++;
+        while (started-- > 0)
+            wait(NULL);
     }
     return 0;
 }
