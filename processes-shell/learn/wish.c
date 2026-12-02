@@ -26,7 +26,7 @@ static void free_paths(void) {
     npaths = 0;
 }
 
-static void clean_up(void) {
+static void cleanup(void) {
     free_paths();
     free(line);
     line = NULL;
@@ -34,31 +34,6 @@ static void clean_up(void) {
         fclose(in);
 }
 
-/* Returns 1 if cmd was a built-in (and handled), 0 otherwise. */
-static int run_builtin(command_t *cmd) {
-    if (strcmp(cmd->argv[0], "exit") == 0) {
-        if (cmd->argc != 1)
-            print_error();            /* exit takes no arguments */
-        else {
-            clean_up();
-            exit(0);
-        }
-        return 1;                     /* signals that a builtin cmd has been handled */
-    }
-    if (strcmp(cmd->argv[0], "cd") == 0) {
-        if (cmd->argc != 2 || chdir(cmd->argv[1]) != 0)
-            print_error();
-        return 1;
-    }
-    if (strcmp(cmd->argv[0], "path") == 0) {
-        free_paths();
-        for (int i = 1; i < cmd->argc && npaths < 64; i++)
-            paths[npaths++] = strdup(cmd->argv[i]);
-        return 1;
-    }
-
-    return 0;
-}
 
 /* Starts one command. Returns the child's pid, or -1 on error. */
 static pid_t launch(command_t *cmd) {
@@ -97,10 +72,45 @@ static pid_t launch(command_t *cmd) {
     return pid;                           /* parent */
 }
 
-int main(int argc, char *argv[]) {
-    in = (argc == 2) ? fopen(argv[1], "r") : stdin;
-    paths[npaths++] = strdup("/bin");
 
+/* Returns 1 if cmd was a built-in (and handled), 0 otherwise. */
+static int run_builtin(command_t *cmd) {
+    if (strcmp(cmd->argv[0], "exit") == 0) {
+        if (cmd->argc != 1)
+            print_error();            /* exit takes no arguments */
+        else {
+            cleanup();
+            exit(0);
+        }
+        return 1;                     /* signals that a builtin cmd has been handled */
+    }
+    if (strcmp(cmd->argv[0], "cd") == 0) {
+        if (cmd->argc != 2 || chdir(cmd->argv[1]) != 0)
+            print_error();
+        return 1;
+    }
+    if (strcmp(cmd->argv[0], "path") == 0) {
+        free_paths();
+        for (int i = 1; i < cmd->argc && npaths < 64; i++)
+            paths[npaths++] = strdup(cmd->argv[i]);
+        return 1;
+    }
+
+    return 0;
+}
+
+int main(int argc, char *argv[]) {
+    if (argc > 2) {
+        print_error();
+        exit(1);
+    }
+    in = (argc == 2) ? fopen(argv[1], "r") : stdin;
+    if (in == NULL) {
+        print_error();
+        exit(1); 
+    }
+
+    paths[npaths++] = strdup("/bin");
     for (;;) {
         if (argc == 1) {
             printf("wish> ");
@@ -126,6 +136,6 @@ int main(int argc, char *argv[]) {
             wait(NULL);
     }
 
-    clean_up();
+    cleanup();
     return 0;
 }

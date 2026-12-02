@@ -74,4 +74,18 @@ cp /bin/echo mybin/myecho
 printf "path $(pwd)/mybin\nmyecho hi\n" > b
 check "path finds programs in a new directory" "hi" "$("$W" b)"
 
+"$W" a b </dev/null 2>/dev/null
+check "too many arguments exits 1" "1" "$?"
+
+check "too many arguments prints the error" \
+      "An error has occurred" \
+      "$("$W" a b </dev/null 2>&1)"
+
+"$W" nosuchfile </dev/null 2>/dev/null
+check "missing batch file exits 1" "1" "$?"
+
+check "missing batch file prints the error" \
+      "An error has occurred" \
+      "$("$W" nosuchfile </dev/null 2>&1)"
+
 exit $fail
