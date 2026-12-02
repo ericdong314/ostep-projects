@@ -42,4 +42,8 @@ printf 'sleep 1 & sleep 1 & sleep 1\n' > b
 start=$(date +%s); "$W" b; end=$(date +%s)
 check "runs commands in parallel" "fast" "$([ $((end - start)) -lt 3 ] && echo fast || echo slow)"
 
+check "interactive mode shows the prompt" \
+      "$(printf 'wish> hi\nwish> ')" \
+      "$(printf 'echo hi\n' | "$W")"
+
 exit $fail

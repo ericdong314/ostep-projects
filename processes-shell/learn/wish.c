@@ -49,7 +49,13 @@ int main(int argc, char *argv[]) {
     char *line = NULL;
     size_t cap = 0;
 
-    while (getline(&line, &cap, in) != -1) {
+    for (;;) {
+        if (argc == 1) {
+            printf("wish> ");
+            fflush(stdout);
+        }
+        if (getline(&line, &cap, in) == -1)
+            break;
         /* nothing to do with the line yet */
         command_t cmds[64];
         int n = parse_line(line, cmds, 64);
